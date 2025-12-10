@@ -1,0 +1,47 @@
+# Sample SF-50 Form Data - John Smith
+
+NOTIFICATION OF PERSONNEL ACTION
+SF-50 Standard Form
+
+EMPLOYEE INFORMATION
+====================
+Name: John Smith
+Employee ID: 123456
+Agency: Department of Health and Human Services (HHS)
+Duty Station: Washington, DC
+
+POSITION INFORMATION
+====================
+Position Title: Human Resources Specialist
+Series and Grade: GS-0201-9
+Salary: $64,305 per annum
+Tenure: Permanent
+
+APPOINTMENT INFORMATION
+======================
+Action Code: Appointment - Federal Career
+Effective Date: January 15, 2020
+Authority: Competitive Service
+
+TIME-IN-GRADE
+=============
+Current Grade: GS-9
+Date Promoted to Current Grade: January 15, 2020
+Time at Current Grade: 4+ Years
+Time-in-Grade Requirement Met: YES
+
+EMPLOYMENT STATUS
+=================
+Current Status: Currently Employed - Career
+Employment Type: Full-time Permanent
+Coverage: Federal Employee (FEHB Eligible)
+FERS Participation: Yes
+
+REMARKS
+=======
+Employee is in good standing. No performance issues noted.
+Eligible for promotion consideration to GS-11.
+Not participating in CTAP or ICTAP programs.
+
+Agency Contact: Jane Doe, HHS HR Office
+Contact Phone: (202) 555-0100

@@ -1,0 +1,87 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# Streamlit
+.streamlit/
+.streamlit/secrets.toml
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# API Keys and Secrets
+GROK_API_KEY
+grok_api_key.txt
+secrets.txt
+config/secrets.py
+*.key
+*.pem
+
+# Generated files
+*.log
+*.pot
+*.mo
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.hypothesis/
+
+# Output reports
+output/*.json
+output/*.csv
+output/*.txt
+
+# Demo/Test artifacts
+*.tmp
+test_results/
+temp/
+
+# OS
+.DS_Store
+Thumbs.db
+.directory
+
+# Project specific
+*.bak
+backup/
+archived/
