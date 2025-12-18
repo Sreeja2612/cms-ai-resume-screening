@@ -90,6 +90,13 @@ Welcome to the Learning folder! Here are all the documentation files organized b
 ## 📖 Reference Documents (Consult as Needed)
 
 ### Quick References
+- **`OVERALL_CHEATSHEET.md`** - Complete reference for all concepts (5-10 pages, print-friendly!) 
+  - AI/ML fundamentals summary
+  - 6 critical concepts with code examples
+  - Common patterns & implementation
+  - Checklist, metrics, troubleshooting
+  - **BEST FOR**: Quick lookup while coding
+
 - **`LLM_CHEAT_SHEET.md`** - 2-page quick reference, print-friendly
 
 ### Comprehensive Guides
@@ -165,7 +172,8 @@ learning/
 │
 ├── CRITICAL OVERVIEW
 │   ├── BEYOND_LLM_CONCEPTS.md      ← What's missing? (read first!)
-│   └── COMPLETE_LEARNING_CHECKLIST.md ← Your complete roadmap
+│   ├── COMPLETE_LEARNING_CHECKLIST.md ← Your complete roadmap
+│   └── OVERALL_CHEATSHEET.md       ← Quick reference (print this!)
 │
 ├── FOUNDATIONS
 │   ├── AI_ML_FUNDAMENTALS.md          ← Start if new to AI/ML (4 hours)
