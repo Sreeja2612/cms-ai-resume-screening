@@ -277,6 +277,28 @@ The pilot includes complete sample CMS data:
 - Priority: VETERANS_5_POINT (5 preference points)
 - Status: QUALIFIED ✅
 
+## Generating Dummy Resumes (for testing)
+
+You can generate synthetic resumes using the included generator script. The generator produces realistic, fully synthetic resumes (JSON, TXT, optional PDF) using the `Faker` library and outputs them to `data/generated_resumes/`.
+
+Quick examples:
+
+```bash
+# Create 50 resumes (JSON + TXT). PDFs require `fpdf` installed.
+python tools/generate_dummy_resumes.py --count 50 --out data/generated_resumes --formats json txt
+
+# Create 20 resumes including PDFs (install requirements first):
+python tools/generate_dummy_resumes.py --count 20 --out data/generated_resumes --formats json txt pdf
+
+# Reproducible output with a seed and 10% incomplete resumes:
+python tools/generate_dummy_resumes.py --count 20 --seed 1234 --incomplete_pct 10
+```
+
+Notes:
+- PDFs are created when the `fpdf` package is installed (`pip install fpdf`). If missing, the script will emit a warning and still generate JSON/TXT.
+- Generated resumes are synthetic and safe for testing — they do not contain real personal data.
+- Use small batches (10-50) first to validate parsing and scoring logic.
+
 ## Understanding the Results
 
 ### Qualification Score (0-100)
