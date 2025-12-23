@@ -239,13 +239,13 @@ def run_evaluation():
     
     # Save position
     pd_path = temp_dir / "position.txt"
-    pd_path.write_text(st.session_state.position_data["content"])
+    pd_path.write_text(st.session_state.position_data["content"], encoding="utf-8")
     
     # Save resumes and supporting docs
     applicant_data = []
     for i, applicant in enumerate(st.session_state.applicants_data):
         resume_path = temp_dir / f"resume_{i}.txt"
-        resume_path.write_text(applicant["resume_content"])
+        resume_path.write_text(applicant["resume_content"], encoding="utf-8")
         
         app_data = {
             "applicant_id": applicant["applicant_id"],
@@ -255,12 +255,12 @@ def run_evaluation():
         
         if "sf50_content" in applicant:
             sf50_path = temp_dir / f"sf50_{i}.txt"
-            sf50_path.write_text(applicant["sf50_content"])
+            sf50_path.write_text(applicant["sf50_content"], encoding="utf-8")
             app_data["sf50_path"] = str(sf50_path)
         
         if "dd214_content" in applicant:
             dd214_path = temp_dir / f"dd214_{i}.txt"
-            dd214_path.write_text(applicant["dd214_content"])
+            dd214_path.write_text(applicant["dd214_content"], encoding="utf-8")
             app_data["dd214_path"] = str(dd214_path)
         
         applicant_data.append(app_data)
@@ -368,22 +368,24 @@ def render_results():
     
     df_results = pd.DataFrame(display_data)
     
-    # Style status column
-    def style_status(val):
-        if val == "Qualified":
-            return 'background-color: #d4edda; color: #155724'
-        elif val == "Not Qualified":
-            return 'background-color: #f8d7da; color: #721c24'
-        elif val == "Conditional":
-            return 'background-color: #fff3cd; color: #856404'
-        return ''
-    
-    styled_df = df_results.style.applymap(
-        style_status,
-        subset=["Status"]
-    )
-    
-    st.dataframe(styled_df, use_container_width=True, hide_index=True)
+    # Style status column if it exists
+    if "Status" in df_results.columns:
+        def style_status(val):
+            if val == "Qualified":
+                return 'background-color: #d4edda; color: #155724'
+            elif val == "Not Qualified":
+                return 'background-color: #f8d7da; color: #721c24'
+            elif val == "Conditional":
+                return 'background-color: #fff3cd; color: #856404'
+            return ''
+        
+        styled_df = df_results.style.map(
+            style_status,
+            subset=["Status"]
+        )
+        st.dataframe(styled_df, use_container_width=True, hide_index=True)
+    else:
+        st.dataframe(df_results, use_container_width=True, hide_index=True)
     
     st.divider()
     
