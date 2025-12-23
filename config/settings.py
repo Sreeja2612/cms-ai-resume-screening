@@ -13,9 +13,17 @@ SAMPLE_APPLICANTS_DIR = DATA_DIR / "sample_applicants"
 SAMPLE_DOCUMENTS_DIR = DATA_DIR / "sample_documents"
 
 # Grok API Configuration
-GROK_API_KEY = os.getenv("GROK_API_KEY", "your-grok-api-key-here")
+GROK_API_KEY = os.getenv("GROK_API_KEY", "ae1e1841-4326-4b36-a8a9-8a1a7237db11")
 GROK_MODEL = "grok-2"
 GROK_API_BASE = "https://api.x.ai/v1"
+
+# LLM Provider selection (GROQ for temporary, GROK for future)
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "GROQ")  # Options: GROQ | GROK
+
+# Groq API Configuration (temporary)
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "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")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
+GROQ_API_BASE = os.getenv("GROQ_API_BASE", "https://api.groq.ai/v1")
 
 # Screening Configuration
 QUALIFICATION_SCORE_THRESHOLD = 70  # Minimum score to qualify
