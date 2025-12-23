@@ -5,7 +5,7 @@ Resume Screening Pilot - AI-Integrated Federal Hiring System
 __version__ = "0.1.0"
 __author__ = "CMS HR Innovation Team"
 
-from .llm_integration import create_llm_client, GrokLLMClient, LLMResponse
+from .llm_integration import create_llm_client, GrokLLMClient, GroqLLMClient, LLMResponse
 from .document_processor import (
     create_document_processor, DocumentProcessor, DocumentType,
     ApplicantProfile, PositionProfile, Document
@@ -27,6 +27,7 @@ from .reporting import create_report_generator, ReportGenerator
 __all__ = [
     "create_llm_client",
     "GrokLLMClient",
+    "GroqLLMClient",
     "LLMResponse",
     "create_document_processor",
     "DocumentProcessor",

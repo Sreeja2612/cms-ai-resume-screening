@@ -1,14 +1,17 @@
+"""LLM Integration Module - Supports multiple LLM providers (GROQ, GROK).
+This module provides provider-specific clients with a common interface and
+a factory `create_llm_client` that returns the configured provider.
 """
-LLM Integration Module - Handles Grok API calls and prompt management
-"""
+
 import json
 import logging
 import time
-from typing import Dict, List, Any, Optional
+from typing import Dict, Any, Optional
 from dataclasses import dataclass
 import re
 
 logger = logging.getLogger(__name__)
+
 
 @dataclass
 class LLMResponse:
@@ -20,19 +23,23 @@ class LLMResponse:
 
 
 class GrokLLMClient:
-    """Client for Grok LLM API - handles all LLM interactions"""
-    
-    def __init__(self, api_key: str, model: str = "grok-2", demo_mode: bool = False):
+    """Client for Grok LLM API - handles all LLM interactions.
+    Kept for future use when switching to GROK. Works similarly to GroqLLMClient.
+    """
+
+    def __init__(self, api_key: str, model: str = "grok-2", demo_mode: bool = False, api_base: str = "https://api.x.ai/v1"):
         self.api_key = api_key
         self.model = model
         self.demo_mode = demo_mode
         self.call_count = 0
-        
+
+        self.api_base = api_base
+
         if not demo_mode:
             try:
                 import httpx
                 self.client = httpx.Client(
-                    base_url="https://api.x.ai/v1",
+                    base_url=self.api_base,
                     headers={"Authorization": f"Bearer {api_key}"}
                 )
             except ImportError:
@@ -41,94 +48,94 @@ class GrokLLMClient:
     
     def extract_position_requirements(self, position_text: str) -> LLMResponse:
         """Extract competencies and keywords from position description/JOA"""
-        prompt = f"""Extract all basic requirements, competencies, keywords, and qualifications from this position description. Output as JSON with the following structure:
-{{
-    "competencies": [
-        {{"name": "string", "description": "string", "examples": ["string"]}}
-    ],
-    "keywords": ["string"],
-    "minimum_qualifications": {{"experience_years": number, "grade_level": "string", "specialized_experience": "string"}},
-    "required_documents": ["string"],
-    "summary": "string"
-}}
+        prompt = (
+            "Extract all basic requirements, competencies, keywords, and qualifications from this position description. Output as JSON with the following structure:\n"
+            "{\n"
+            '    "competencies": [\n'
+            '        {"name": "string", "description": "string", "examples": ["string"]}\n'
+            '    ],\n'
+            '    "keywords": ["string"],\n'
+            '    "minimum_qualifications": {"experience_years": number, "grade_level": "string", "specialized_experience": "string"},\n'
+            '    "required_documents": ["string"],\n'
+            '    "summary": "string"\n'
+            "}\n\n"
+            "POSITION DESCRIPTION:\n"
+            + position_text
+            + "\n\nReturn ONLY valid JSON, no additional text."
+        )
 
-POSITION DESCRIPTION:
-{position_text}
-
-Return ONLY valid JSON, no additional text."""
-        
         return self._call_grok(prompt)
     
     def extract_resume_content(self, resume_text: str) -> LLMResponse:
         """Extract structured data from resume"""
-        prompt = f"""Extract structured information from this resume. Output as JSON:
-{{
-    "candidate_name": "string",
-    "email": "string",
-    "phone": "string",
-    "years_total_experience": number,
-    "professional_summary": "string",
-    "experience": [
-        {{"job_title": "string", "employer": "string", "duration_years": number, "key_duties": ["string"]}}
-    ],
-    "education": [
-        {{"degree": "string", "field": "string", "institution": "string", "graduation_year": number}}
-    ],
-    "skills": ["string"],
-    "certifications": ["string"]
-}}
+        prompt = (
+            "Extract structured information from this resume. Output as JSON:\n"
+            "{\n"
+            '    "candidate_name": "string",\n'
+            '    "email": "string",\n'
+            '    "phone": "string",\n'
+            '    "years_total_experience": number,\n'
+            '    "professional_summary": "string",\n'
+            '    "experience": [\n'
+            '        {"job_title": "string", "employer": "string", "duration_years": number, "key_duties": ["string"]}\n'
+            '    ],\n'
+            '    "education": [\n'
+            '        {"degree": "string", "field": "string", "institution": "string", "graduation_year": number}\n'
+            '    ],\n'
+            '    "skills": ["string"],\n'
+            '    "certifications": ["string"]\n'
+            "}\n\n"
+            "RESUME:\n"
+            + resume_text
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-RESUME:
-{resume_text}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def extract_sf50_content(self, sf50_text: str) -> LLMResponse:
         """Extract relevant data from SF-50 form"""
-        prompt = f"""Extract relevant information from this SF-50 form. Output as JSON:
-{{
-    "employee_name": "string",
-    "current_position": "string",
-    "current_grade": "string",
-    "agency": "string",
-    "time_in_grade_years": number,
-    "tenure": "string",
-    "employment_status": "string",
-    "ctap_eligible": boolean,
-    "ictap_eligible": boolean,
-    "notes": "string"
-}}
+        prompt = (
+            "Extract relevant information from this SF-50 form. Output as JSON:\n"
+            "{\n"
+            '    "employee_name": "string",\n'
+            '    "current_position": "string",\n'
+            '    "current_grade": "string",\n'
+            '    "agency": "string",\n'
+            '    "time_in_grade_years": number,\n'
+            '    "tenure": "string",\n'
+            '    "employment_status": "string",\n'
+            '    "ctap_eligible": boolean,\n'
+            '    "ictap_eligible": boolean,\n'
+            '    "notes": "string"\n'
+            "}\n\n"
+            "SF-50 CONTENT:\n"
+            + sf50_text
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-SF-50 CONTENT:
-{sf50_text}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def extract_dd214_content(self, dd214_text: str) -> LLMResponse:
         """Extract military service info from DD-214"""
-        prompt = f"""Extract military service information from this DD-214. Output as JSON:
-{{
-    "service_member_name": "string",
-    "service_branch": "string",
-    "character_of_service": "string",
-    "type_of_separation": "string",
-    "disability_rating": number,
-    "service_start_date": "YYYY-MM-DD",
-    "service_end_date": "YYYY-MM-DD",
-    "total_service_years": number,
-    "is_honorable_discharge": boolean,
-    "disability_compensation": boolean
-}}
+        prompt = (
+            "Extract military service information from this DD-214. Output as JSON:\n"
+            "{\n"
+            '    "service_member_name": "string",\n'
+            '    "service_branch": "string",\n'
+            '    "character_of_service": "string",\n'
+            '    "type_of_separation": "string",\n'
+            '    "disability_rating": number,\n'
+            '    "service_start_date": "YYYY-MM-DD",\n'
+            '    "service_end_date": "YYYY-MM-DD",\n'
+            '    "total_service_years": number,\n'
+            '    "is_honorable_discharge": boolean,\n'
+            '    "disability_compensation": boolean\n'
+            "}\n\n"
+            "DD-214 CONTENT:\n"
+            + dd214_text
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-DD-214 CONTENT:
-{dd214_text}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def match_resume_to_requirements(self, resume_data: Dict, requirements: Dict, 
@@ -137,130 +144,125 @@ Return ONLY valid JSON."""
         competencies_list = json.dumps(requirements.get("competencies", []), indent=2)
         keywords_list = ", ".join(requirements.get("keywords", []))
         
-        prompt = f"""Compare this resume against the position requirements. Rate the candidate on each competency on a 1-5 scale.
-IMPORTANT: Do not infer; only use explicit text from the resume. If something is not explicitly stated, rate it lower.
+        prompt = (
+            "Compare this resume against the position requirements. Rate the candidate on each competency on a 1-5 scale.\nIMPORTANT: Do not infer; only use explicit text from the resume. If something is not explicitly stated, rate it lower.\n\n"
+            "COMPETENCIES TO MATCH:\n"
+            + competencies_list
+            + "\n\nKEY KEYWORDS: "
+            + keywords_list
+            + "\n\nRESUME DATA:\n"
+            + json.dumps(resume_data, indent=2)
+            + "\n\nPOSITION TEXT:\n"
+            + position_text[:2000]
+            + "\n\nOutput as JSON:\n"
+            + "{\n"
+            '    "overall_qualification_score": number,\n'
+            '    "overall_recommendation": "Qualified|Not Qualified",\n'
+            '    "competency_ratings": [\n'
+            '        {"competency": "string", "rating": number, "evidence": "string"}\n'
+            '    ],\n'
+            '    "keyword_match_percentage": number,\n'
+            '    "key_strengths": ["string"],\n'
+            '    "gaps": ["string"],\n'
+            '    "recommendation_justification": "string",\n'
+            '    "confidence_level": number\n'
+            "}\n\nReturn ONLY valid JSON."
+        )
 
-COMPETENCIES TO MATCH:
-{competencies_list}
-
-KEY KEYWORDS: {keywords_list}
-
-RESUME DATA:
-{json.dumps(resume_data, indent=2)}
-
-POSITION TEXT:
-{position_text[:2000]}
-
-Output as JSON:
-{{
-    "overall_qualification_score": number,
-    "overall_recommendation": "Qualified|Not Qualified",
-    "competency_ratings": [
-        {{"competency": "string", "rating": number, "evidence": "string"}}
-    ],
-    "keyword_match_percentage": number,
-    "key_strengths": ["string"],
-    "gaps": ["string"],
-    "recommendation_justification": "string",
-    "confidence_level": number
-}}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def verify_hiring_priority(self, sf50_data: Dict, dd214_data: Dict, 
                               sf15_data: Optional[Dict] = None) -> LLMResponse:
         """Verify and prioritize candidate based on hiring preferences"""
-        prompt = f"""Determine hiring priority eligibility. Output as JSON:
-{{
-    "ctap_eligible": boolean,
-    "ctap_well_qualified": boolean,
-    "ictap_eligible": boolean,
-    "veterans_preference_type": "none|5-point|10-point",
-    "disability_rating": number,
-    "eligible_relative": boolean,
-    "total_preference_points": number,
-    "priority_group": "CTAP|ICTAP|VETERANS_10_POINT|VETERANS_5_POINT|GENERAL",
-    "flags": ["string"],
-    "verification_notes": "string"
-}}
+        prompt = (
+            "Determine hiring priority eligibility. Output as JSON:\n"
+            "{\n"
+            '    "ctap_eligible": boolean,\n'
+            '    "ctap_well_qualified": boolean,\n'
+            '    "ictap_eligible": boolean,\n'
+            '    "veterans_preference_type": "none|5-point|10-point",\n'
+            '    "disability_rating": number,\n'
+            '    "eligible_relative": boolean,\n'
+            '    "total_preference_points": number,\n'
+            '    "priority_group": "CTAP|ICTAP|VETERANS_10_POINT|VETERANS_5_POINT|GENERAL",\n'
+            '    "flags": ["string"],\n'
+            '    "verification_notes": "string"\n'
+            "}\n\n"
+            "SF-50 DATA:\n"
+            + json.dumps(sf50_data, indent=2)
+            + "\n\nDD-214 DATA:\n"
+            + json.dumps(dd214_data, indent=2)
+            + "\n\nSF-15 DATA (if applicable):\n"
+            + json.dumps(sf15_data or {}, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-SF-50 DATA:
-{json.dumps(sf50_data, indent=2)}
-
-DD-214 DATA:
-{json.dumps(dd214_data, indent=2)}
-
-SF-15 DATA (if applicable):
-{json.dumps(sf15_data or {}, indent=2)}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def detect_falsification_risks(self, resume_text: str, position_text: str, 
                                    supporting_docs: Dict) -> LLMResponse:
         """Scan for signs of falsification and inconsistencies"""
-        prompt = f"""Analyze this resume for signs of falsification and inconsistencies. Output as JSON:
-{{
-    "risk_level": "low|medium|high",
-    "similarity_to_joa": number,
-    "verbatim_joa_copying": boolean,
-    "date_inconsistencies": ["string"],
-    "suspicious_patterns": ["string"],
-    "template_match_score": number,
-    "red_flags": ["string"],
-    "recommendation": "string"
-}}
+        prompt = (
+            "Analyze this resume for signs of falsification and inconsistencies. Output as JSON:\n"
+            "{\n"
+            '    "risk_level": "low|medium|high",\n'
+            '    "similarity_to_joa": number,\n'
+            '    "verbatim_joa_copying": boolean,\n'
+            '    "date_inconsistencies": ["string"],\n'
+            '    "suspicious_patterns": ["string"],\n'
+            '    "template_match_score": number,\n'
+            '    "red_flags": ["string"],\n'
+            '    "recommendation": "string"\n'
+            "}\n\n"
+            "RESUME:\n"
+            + resume_text
+            + "\n\nJOA/POSITION:\n"
+            + position_text
+            + "\n\nSUPPORTING DOCUMENTS FOR VERIFICATION:\n"
+            + json.dumps(supporting_docs, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-RESUME:
-{resume_text}
-
-JOA/POSITION:
-{position_text}
-
-SUPPORTING DOCUMENTS FOR VERIFICATION:
-{json.dumps(supporting_docs, indent=2)}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def generate_candidate_report(self, candidate_name: str, scores: Dict, 
                                  priority_info: Dict, matching_results: Dict) -> LLMResponse:
         """Generate a formatted report summary for a candidate"""
-        prompt = f"""Generate a professional report summary for this candidate. Output as JSON:
-{{
-    "candidate_name": "string",
-    "qualification_status": "Qualified|Not Qualified",
-    "overall_score": number,
-    "priority_group": "string",
-    "preference_points": number,
-    "summary_paragraph": "string",
-    "strengths": ["string"],
-    "gaps": ["string"],
-    "key_evidence_snippets": ["string"],
-    "recommendation": "string",
-    "next_steps": ["string"]
-}}
+        prompt = (
+            "Generate a professional report summary for this candidate. Output as JSON:\n"
+            "{\n"
+            '    "candidate_name": "string",\n'
+            '    "qualification_status": "Qualified|Not Qualified",\n'
+            '    "overall_score": number,\n'
+            '    "priority_group": "string",\n'
+            '    "preference_points": number,\n'
+            '    "summary_paragraph": "string",\n'
+            '    "strengths": ["string"],\n'
+            '    "gaps": ["string"],\n'
+            '    "key_evidence_snippets": ["string"],\n'
+            '    "recommendation": "string",\n'
+            '    "next_steps": ["string"]\n'
+            "}\n\n"
+            "CANDIDATE: "
+            + candidate_name
+            + "\nQUALIFICATION SCORES: \n"
+            + json.dumps(scores, indent=2)
+            + "\nPRIORITY INFO: \n"
+            + json.dumps(priority_info, indent=2)
+            + "\nMATCHING RESULTS: \n"
+            + json.dumps(matching_results, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
 
-CANDIDATE: {candidate_name}
-QUALIFICATION SCORES: {json.dumps(scores, indent=2)}
-PRIORITY INFO: {json.dumps(priority_info, indent=2)}
-MATCHING RESULTS: {json.dumps(matching_results, indent=2)}
-
-Return ONLY valid JSON."""
-        
         return self._call_grok(prompt)
     
     def _call_grok(self, prompt: str, max_retries: int = 3) -> LLMResponse:
         """Internal method to call Grok API"""
         self.call_count += 1
-        
+
         if self.demo_mode:
             return self._mock_response(prompt)
-        
+
         for attempt in range(max_retries):
             try:
                 response = self.client.post(
@@ -274,10 +276,10 @@ Return ONLY valid JSON."""
                 )
                 response.raise_for_status()
                 result = response.json()
-                
-                raw_text = result["choices"][0]["message"]["content"]
+
+                raw_text = result.get("choices", [])[0].get("message", {}).get("content", "")
                 parsed_data = self._parse_json_response(raw_text)
-                
+
                 return LLMResponse(
                     raw_text=raw_text,
                     parsed_data=parsed_data,
@@ -292,7 +294,268 @@ Return ONLY valid JSON."""
                         confidence=0.0
                     )
                 time.sleep(2 ** attempt)
-        
+
+        return LLMResponse(raw_text="", error="Unknown error", confidence=0.0)
+
+
+class GroqLLMClient:
+    """Client for GROQ API - temporary provider. Mirrors Grok client interface.
+    This class is intentionally similar to `GrokLLMClient` so the rest of the code
+    can remain unchanged when switching providers.
+    """
+
+    def __init__(self, api_key: str, model: str = "groq-1", demo_mode: bool = False, api_base: str = "https://api.groq.ai/v1"):
+        self.api_key = api_key
+        self.model = model
+        self.demo_mode = demo_mode
+        self.call_count = 0
+        self.api_base = api_base
+
+        if not demo_mode:
+            try:
+                import httpx
+                self.client = httpx.Client(
+                    base_url=self.api_base,
+                    headers={"Authorization": f"Bearer {api_key}"}
+                )
+            except ImportError:
+                logger.warning("httpx not installed; running in demo mode only")
+                self.demo_mode = True
+
+    # Reuse the same public methods as GrokLLMClient for parity
+    def extract_position_requirements(self, position_text: str) -> LLMResponse:
+        prompt = (
+            "Extract all basic requirements, competencies, keywords, and qualifications from this position description. Output as JSON with the following structure:\n"
+            "{\n"
+            '    "competencies": [\n'
+            '        {"name": "string", "description": "string", "examples": ["string"]}\n'
+            '    ],\n'
+            '    "keywords": ["string"],\n'
+            '    "minimum_qualifications": {"experience_years": number, "grade_level": "string", "specialized_experience": "string"},\n'
+            '    "required_documents": ["string"],\n'
+            '    "summary": "string"\n'
+            "}\n\n"
+            "POSITION DESCRIPTION:\n"
+            + position_text
+            + "\n\nReturn ONLY valid JSON, no additional text."
+        )
+
+        return self._call_groq(prompt)
+
+    def extract_resume_content(self, resume_text: str) -> LLMResponse:
+        prompt = (
+            "Extract structured information from this resume. Output as JSON:\n"
+            "{\n"
+            '    "candidate_name": "string",\n'
+            '    "email": "string",\n'
+            '    "phone": "string",\n'
+            '    "years_total_experience": number,\n'
+            '    "professional_summary": "string",\n'
+            '    "experience": [\n'
+            '        {"job_title": "string", "employer": "string", "duration_years": number, "key_duties": ["string"]}\n'
+            '    ],\n'
+            '    "education": [\n'
+            '        {"degree": "string", "field": "string", "institution": "string", "graduation_year": number}\n'
+            '    ],\n'
+            '    "skills": ["string"],\n'
+            '    "certifications": ["string"]\n'
+            "}\n\n"
+            "RESUME:\n"
+            + resume_text
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def extract_sf50_content(self, sf50_text: str) -> LLMResponse:
+        prompt = (
+            "Extract relevant information from this SF-50 form. Output as JSON:\n"
+            "{\n"
+            '    "employee_name": "string",\n'
+            '    "current_position": "string",\n'
+            '    "current_grade": "string",\n'
+            '    "agency": "string",\n'
+            '    "time_in_grade_years": number,\n'
+            '    "tenure": "string",\n'
+            '    "employment_status": "string",\n'
+            '    "ctap_eligible": boolean,\n'
+            '    "ictap_eligible": boolean,\n'
+            '    "notes": "string"\n'
+            "}\n\n"
+            "SF-50 CONTENT:\n"
+            + sf50_text
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def extract_dd214_content(self, dd214_text: str) -> LLMResponse:
+        prompt = (
+            "Extract military service information from this DD-214. Output as JSON:\n"
+            "{\n"
+            '    "service_member_name": "string",\n'
+            '    "service_branch": "string",\n'
+            '    "character_of_service": "string",\n'
+            '    "type_of_separation": "string",\n'
+            '    "disability_rating": number,\n'
+            '    "service_start_date": "YYYY-MM-DD",\n'
+            '    "service_end_date": "YYYY-MM-DD",\n'
+            '    "total_service_years": number,\n'
+            '    "is_honorable_discharge": boolean,\n'
+            '    "disability_compensation": boolean\n'
+            "}\n\n"
+            "DD-214 CONTENT:\n"
+            + dd214_text
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def match_resume_to_requirements(self, resume_data: Dict, requirements: Dict,
+                                     position_text: str) -> LLMResponse:
+        competencies_list = json.dumps(requirements.get("competencies", []), indent=2)
+        keywords_list = ", ".join(requirements.get("keywords", []))
+
+        prompt = (
+            "Compare this resume against the position requirements. Rate the candidate on each competency on a 1-5 scale.\nIMPORTANT: Do not infer; only use explicit text from the resume. If something is not explicitly stated, rate it lower.\n\n"
+            "COMPETENCIES TO MATCH:\n"
+            + competencies_list
+            + "\n\nKEY KEYWORDS: "
+            + keywords_list
+            + "\n\nRESUME DATA:\n"
+            + json.dumps(resume_data, indent=2)
+            + "\n\nPOSITION TEXT:\n"
+            + position_text[:2000]
+            + "\n\nOutput as JSON:\n"
+            + "{\n"
+            '    "overall_qualification_score": number,\n'
+            '    "overall_recommendation": "Qualified|Not Qualified",\n'
+            '    "competency_ratings": [\n'
+            '        {"competency": "string", "rating": number, "evidence": "string"}\n'
+            '    ],\n'
+            '    "keyword_match_percentage": number,\n'
+            '    "key_strengths": ["string"],\n'
+            '    "gaps": ["string"],\n'
+            '    "recommendation_justification": "string",\n'
+            '    "confidence_level": number\n'
+            "}\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def verify_hiring_priority(self, sf50_data: Dict, dd214_data: Dict,
+                              sf15_data: Optional[Dict] = None) -> LLMResponse:
+        prompt = (
+            "Determine hiring priority eligibility. Output as JSON:\n"
+            "{\n"
+            '    "ctap_eligible": boolean,\n'
+            '    "ctap_well_qualified": boolean,\n'
+            '    "ictap_eligible": boolean,\n'
+            '    "veterans_preference_type": "none|5-point|10-point",\n'
+            '    "disability_rating": number,\n'
+            '    "eligible_relative": boolean,\n'
+            '    "total_preference_points": number,\n'
+            '    "priority_group": "CTAP|ICTAP|VETERANS_10_POINT|VETERANS_5_POINT|GENERAL",\n'
+            '    "flags": ["string"],\n'
+            '    "verification_notes": "string"\n'
+            "}\n\n"
+            "SF-50 DATA:\n"
+            + json.dumps(sf50_data, indent=2)
+            + "\n\nDD-214 DATA:\n"
+            + json.dumps(dd214_data, indent=2)
+            + "\n\nSF-15 DATA (if applicable):\n"
+            + json.dumps(sf15_data or {}, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def detect_falsification_risks(self, resume_text: str, position_text: str,
+                                   supporting_docs: Dict) -> LLMResponse:
+        prompt = (
+            "Analyze this resume for signs of falsification and inconsistencies. Output as JSON:\n"
+            "{\n"
+            '    "risk_level": "low|medium|high",\n'
+            '    "similarity_to_joa": number,\n'
+            '    "verbatim_joa_copying": boolean,\n'
+            '    "date_inconsistencies": ["string"],\n'
+            '    "suspicious_patterns": ["string"],\n'
+            '    "template_match_score": number,\n'
+            '    "red_flags": ["string"],\n'
+            '    "recommendation": "string"\n'
+            "}\n\n"
+            "RESUME:\n"
+            + resume_text
+            + "\n\nJOA/POSITION:\n"
+            + position_text
+            + "\n\nSUPPORTING DOCUMENTS FOR VERIFICATION:\n"
+            + json.dumps(supporting_docs, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def generate_candidate_report(self, candidate_name: str, scores: Dict,
+                                 priority_info: Dict, matching_results: Dict) -> LLMResponse:
+        prompt = (
+            "Generate a professional report summary for this candidate. Output as JSON:\n"
+            "{\n"
+            '    "candidate_name": "string",\n'
+            '    "qualification_status": "Qualified|Not Qualified",\n'
+            '    "overall_score": number,\n'
+            '    "priority_group": "string",\n'
+            '    "preference_points": number,\n'
+            '    "summary_paragraph": "string",\n'
+            '    "strengths": ["string"],\n'
+            '    "gaps": ["string"],\n'
+            '    "key_evidence_snippets": ["string"],\n'
+            '    "recommendation": "string",\n'
+            '    "next_steps": ["string"]\n'
+            "}\n\nCANDIDATE: "
+            + candidate_name
+            + "\nQUALIFICATION SCORES: \n"
+            + json.dumps(scores, indent=2)
+            + "\nPRIORITY INFO: \n"
+            + json.dumps(priority_info, indent=2)
+            + "\nMATCHING RESULTS: \n"
+            + json.dumps(matching_results, indent=2)
+            + "\n\nReturn ONLY valid JSON."
+        )
+
+        return self._call_groq(prompt)
+
+    def _call_groq(self, prompt: str, max_retries: int = 3) -> LLMResponse:
+        """Internal method to call GROQ API (temporary provider)."""
+        self.call_count += 1
+
+        if self.demo_mode:
+            return self._mock_response(prompt)
+
+        for attempt in range(max_retries):
+            try:
+                # The exact GROQ API payload may differ; keep a common compatible structure.
+                response = self.client.post(
+                    "/chat/completions",
+                    json={
+                        "model": self.model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "temperature": 0.3,
+                        "max_tokens": 4096
+                    }
+                )
+                response.raise_for_status()
+                result = response.json()
+
+                raw_text = result.get("choices", [])[0].get("message", {}).get("content", "")
+                parsed_data = self._parse_json_response(raw_text)
+
+                return LLMResponse(raw_text=raw_text, parsed_data=parsed_data, confidence=0.95)
+            except Exception as e:
+                logger.error(f"GROQ API call {self.call_count} failed (attempt {attempt + 1}): {str(e)}")
+                if attempt == max_retries - 1:
+                    return LLMResponse(raw_text="", error=f"Failed after {max_retries} attempts: {str(e)}", confidence=0.0)
+                time.sleep(2 ** attempt)
+
         return LLMResponse(raw_text="", error="Unknown error", confidence=0.0)
     
     def _mock_response(self, prompt: str) -> LLMResponse:
@@ -416,11 +679,28 @@ Return ONLY valid JSON."""
             return None
 
 
-def create_llm_client(demo_mode: bool = True) -> GrokLLMClient:
-    """Factory function to create LLM client"""
-    from config.settings import GROK_API_KEY, GROK_MODEL, DEMO_MODE
-    return GrokLLMClient(
-        api_key=GROK_API_KEY,
-        model=GROK_MODEL,
-        demo_mode=demo_mode or DEMO_MODE
+def create_llm_client(demo_mode: bool = True):
+    """Factory function to create the configured LLM client.
+
+    Returns an instance of the provider client (GroqLLMClient or GrokLLMClient)
+    depending on `config.settings.LLM_PROVIDER`.
+    """
+    from config.settings import (
+        LLM_PROVIDER, DEMO_MODE,
+        GROQ_API_KEY, GROQ_MODEL, GROQ_API_BASE,
+        GROK_API_KEY, GROK_MODEL, GROK_API_BASE,
     )
+
+    provider = (LLM_PROVIDER or "GROQ").upper()
+    effective_demo = demo_mode or DEMO_MODE
+
+    if provider == "GROQ":
+        api_key = GROQ_API_KEY or GROK_API_KEY
+        model = GROQ_MODEL or GROK_MODEL
+        return GroqLLMClient(api_key=api_key, model=model, demo_mode=effective_demo, api_base=GROQ_API_BASE)
+        # return GrokLLMClient(api_key=api_key, model=model, demo_mode=effective_demo, api_base=GROQ_API_BASE)
+    else:
+        # Default to Grok client for backwards compatibility
+        api_key = GROK_API_KEY
+        model = GROK_MODEL
+        return GrokLLMClient(api_key=api_key, model=model, demo_mode=effective_demo, api_base=GROK_API_BASE)
