@@ -619,20 +619,90 @@ class GroqLLMClient:
                 "disability_compensation": False
             }
         elif "compare" in prompt_lower and ("rate" in prompt_lower or "competency" in prompt_lower):
-            mock_data = {
-                "overall_qualification_score": 80,
-                "overall_recommendation": "Qualified",
-                "competency_ratings": [
-                    {"competency": "Attention to Detail", "rating": 4, "evidence": "Resume shows experience with resume review and thorough document analysis"},
-                    {"competency": "Customer Service", "rating": 4, "evidence": "Describes communication with applicants and stakeholders"},
-                    {"competency": "Problem Solving", "rating": 3, "evidence": "Limited evidence of analytical work described"}
-                ],
-                "keyword_match_percentage": 75,
-                "key_strengths": ["Federal HR experience", "Resume review expertise"],
-                "gaps": ["Limited supervisory experience"],
-                "recommendation_justification": "Candidate demonstrates strong qualifications in federal HR and resume assessment",
-                "confidence_level": 0.85
-            }
+            # Attempt to make mock comparison responses sensitive to resume content in the prompt.
+            # Look for common indicators in the prompt JSON of resume data and adjust ratings.
+            try:
+                # Extract the resume JSON block placed between the literal markers
+                # "RESUME DATA:" and "\n\nPOSITION TEXT" in the generated prompt.
+                resume_text_blob = ""
+                resume_block_match = re.search(r"RESUME DATA:\\n(\\{.*?\\})\\n\\nPOSITION TEXT", prompt, re.DOTALL)
+                if resume_block_match:
+                    resume_text_blob = resume_block_match.group(1)
+                else:
+                    # Fallback: try to find the block after the phrase 'RESUME DATA:' up to end
+                    resume_block_match = re.search(r"RESUME DATA:\\n(\\{.*\\})", prompt, re.DOTALL)
+                    if resume_block_match:
+                        resume_text_blob = resume_block_match.group(1)
+                    else:
+                        # As last resort, try to extract any JSON-looking object from the prompt
+                        json_match = re.search(r"(\\{.*\\})", prompt, re.DOTALL)
+                        resume_text_blob = json_match.group(1) if json_match else prompt
+
+                resume_lower = resume_text_blob.lower()
+
+                # Heuristics for competency signals
+                attention_score = 1
+                customer_score = 1
+                problem_score = 1
+
+                # Detect explicit positive signals
+                if any(k in resume_lower for k in ["resume review", "detailed review", "attention to detail", "thorough"]):
+                    attention_score = 5
+                elif any(k in resume_lower for k in ["review", "records management", "documentation"]):
+                    attention_score = 4
+
+                # Detect negations or qualifiers that reduce implied experience
+                if any(neg in resume_lower for neg in ["limited", "no experience", "lacks", "few", "not experienced"]):
+                    # If there's a negative qualifier near relevant keywords, reduce the attention score
+                    attention_score = max(1, attention_score - 4)
+
+                if any(k in resume_lower for k in ["customer", "client", "customer service", "stakeholder", "service"]):
+                    customer_score = 4
+                if any(k in resume_lower for k in ["manager", "supervised", "lead", "managed"]):
+                    customer_score = max(customer_score, 5)
+                if any(neg in resume_lower for neg in ["limited", "lacks", "no experience", "not experienced"]):
+                    customer_score = max(1, customer_score - 3)
+
+                if any(k in resume_lower for k in ["problem", "resolve", "solution", "analysis", "improv"]):
+                    problem_score = 4
+                if any(k in resume_lower for k in ["data analysis", "analytical"]):
+                    problem_score = max(problem_score, 5)
+                if any(neg in resume_lower for neg in ["limited", "lacks", "no experience", "not experienced"]):
+                    problem_score = max(1, problem_score - 3)
+
+                # Build competency ratings list
+                comp_ratings = [
+                    {"competency": "Attention to Detail", "rating": attention_score, "evidence": "Heuristic match from resume text"},
+                    {"competency": "Customer Service", "rating": customer_score, "evidence": "Heuristic match from resume text"},
+                    {"competency": "Problem Solving", "rating": problem_score, "evidence": "Heuristic match from resume text"}
+                ]
+
+                avg_rating = sum(r["rating"] for r in comp_ratings) / len(comp_ratings)
+                overall_score = int((avg_rating / 5.0) * 100)
+
+                mock_data = {
+                    "overall_qualification_score": overall_score,
+                    "overall_recommendation": "Qualified" if overall_score >= 70 else "Not Qualified",
+                    "competency_ratings": comp_ratings,
+                    "keyword_match_percentage": min(100, max(0, int(overall_score * 0.9))),
+                    "key_strengths": [],
+                    "gaps": [],
+                    "recommendation_justification": "Heuristic demo scoring based on resume text",
+                    "confidence_level": 0.75
+                }
+            except Exception:
+                # Fallback: return conservative, empty/default values to avoid exposing realistic-looking data
+                mock_data = {
+                    "overall_qualification_score": 0,
+                    "overall_recommendation": "Not Assessed",
+                    "competency_ratings": [],
+                    "keyword_match_percentage": 0,
+                    "key_strengths": [],
+                    "gaps": [],
+                    "recommendation_justification": "No reliable mock could be generated; defaulting to empty assessment",
+                    "confidence_level": 0.0,
+                    "mock_response": True
+                }
         elif "eligible" in prompt_lower and ("sf-50" in prompt_lower or "dd-214" in prompt_lower):
             mock_data = {
                 "ctap_eligible": False,
