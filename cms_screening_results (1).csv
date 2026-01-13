@@ -1,0 +1,4 @@
+Rank,Applicant ID,Score,Status,Priority Group,Preference Points,Keyword Match
+1,APP-001,100.0,Qualified,GENERAL,0,90%
+2,APP-002,100.0,Qualified,VETERANS_5_POINT,5,90%
+3,APP-003,100.0,Qualified,GENERAL,0,90%

@@ -1,0 +1,210 @@
+{
+  "position_id": "POS-DEMO",
+  "position_title": "",
+  "assessments": [
+    {
+      "applicant_id": "APP-001",
+      "position_id": "POS-DEMO",
+      "overall_score": 100.0,
+      "status": "Qualified",
+      "confidence_level": 0.75,
+      "competency_ratings": [
+        {
+          "competency": "Attention to Detail",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Customer Service",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Problem Solving",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        }
+      ],
+      "keyword_match_percentage": 90.0,
+      "strengths": [],
+      "gaps": [],
+      "recommendation": "Heuristic demo scoring based on resume text",
+      "evidence_summary": [],
+      "assessment_notes": ""
+    },
+    {
+      "applicant_id": "APP-002",
+      "position_id": "POS-DEMO",
+      "overall_score": 100.0,
+      "status": "Qualified",
+      "confidence_level": 0.75,
+      "competency_ratings": [
+        {
+          "competency": "Attention to Detail",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Customer Service",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Problem Solving",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        }
+      ],
+      "keyword_match_percentage": 90.0,
+      "strengths": [],
+      "gaps": [],
+      "recommendation": "Heuristic demo scoring based on resume text",
+      "evidence_summary": [],
+      "assessment_notes": ""
+    },
+    {
+      "applicant_id": "APP-003",
+      "position_id": "POS-DEMO",
+      "overall_score": 100.0,
+      "status": "Qualified",
+      "confidence_level": 0.75,
+      "competency_ratings": [
+        {
+          "competency": "Attention to Detail",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Customer Service",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        },
+        {
+          "competency": "Problem Solving",
+          "rating": 5,
+          "evidence": "Heuristic match from resume text",
+          "page_reference": null
+        }
+      ],
+      "keyword_match_percentage": 90.0,
+      "strengths": [],
+      "gaps": [],
+      "recommendation": "Heuristic demo scoring based on resume text",
+      "evidence_summary": [],
+      "assessment_notes": ""
+    }
+  ],
+  "priorities": [
+    {
+      "applicant_id": "APP-001",
+      "priority_group": "GENERAL",
+      "total_preference_points": 0,
+      "veterans_preference": {
+        "is_veteran": false,
+        "preference_type": "none",
+        "disability_rating": 0,
+        "character_of_service": "",
+        "preference_points": 0,
+        "flags": [
+          "DD-214 not provided"
+        ]
+      },
+      "ctap_eligible": false,
+      "ctap_well_qualified": false,
+      "ictap_eligible": false,
+      "verification_status": "pending",
+      "verification_flags": [],
+      "notes": ""
+    },
+    {
+      "applicant_id": "APP-002",
+      "priority_group": "VETERANS_5_POINT",
+      "total_preference_points": 5,
+      "veterans_preference": {
+        "is_veteran": true,
+        "preference_type": "5-point",
+        "disability_rating": 0,
+        "character_of_service": "honorable",
+        "preference_points": 5,
+        "flags": []
+      },
+      "ctap_eligible": false,
+      "ctap_well_qualified": false,
+      "ictap_eligible": false,
+      "verification_status": "pending",
+      "verification_flags": [],
+      "notes": ""
+    },
+    {
+      "applicant_id": "APP-003",
+      "priority_group": "GENERAL",
+      "total_preference_points": 0,
+      "veterans_preference": {
+        "is_veteran": false,
+        "preference_type": "none",
+        "disability_rating": 0,
+        "character_of_service": "",
+        "preference_points": 0,
+        "flags": [
+          "DD-214 not provided"
+        ]
+      },
+      "ctap_eligible": false,
+      "ctap_well_qualified": false,
+      "ictap_eligible": false,
+      "verification_status": "pending",
+      "verification_flags": [],
+      "notes": ""
+    }
+  ],
+  "risks": [
+    {
+      "risk_level": "low",
+      "similarity_to_joa": 9.75609756097561,
+      "verbatim_joa_copying": false,
+      "date_inconsistencies": [],
+      "suspicious_patterns": [],
+      "red_flags": [],
+      "template_match_score": 13.333333333333334,
+      "recommendation": "LOW RISK: Proceed with normal screening",
+      "verification_required": false
+    },
+    {
+      "risk_level": "low",
+      "similarity_to_joa": 6.545454545454546,
+      "verbatim_joa_copying": false,
+      "date_inconsistencies": [],
+      "suspicious_patterns": [],
+      "red_flags": [],
+      "template_match_score": 13.333333333333334,
+      "recommendation": "LOW RISK: Proceed with normal screening",
+      "verification_required": false
+    },
+    {
+      "risk_level": "low",
+      "similarity_to_joa": 7.829181494661921,
+      "verbatim_joa_copying": false,
+      "date_inconsistencies": [],
+      "suspicious_patterns": [],
+      "red_flags": [],
+      "template_match_score": 13.333333333333334,
+      "recommendation": "LOW RISK: Proceed with normal screening",
+      "verification_required": false
+    }
+  ],
+  "summary_report_path": "C:\\Users\\Admin\\Documents\\Personal\\Venkat\\github_repos\\resume_screening\\output\\position_summary_POS-DEMO.json",
+  "candidate_reports": [
+    "C:\\Users\\Admin\\Documents\\Personal\\Venkat\\github_repos\\resume_screening\\output\\candidate_report_APP-001.json",
+    "C:\\Users\\Admin\\Documents\\Personal\\Venkat\\github_repos\\resume_screening\\output\\candidate_report_APP-002.json",
+    "C:\\Users\\Admin\\Documents\\Personal\\Venkat\\github_repos\\resume_screening\\output\\candidate_report_APP-003.json"
+  ],
+  "csv_export_path": "C:\\Users\\Admin\\Documents\\Personal\\Venkat\\github_repos\\resume_screening\\output\\screening_results_POS-DEMO.csv"
+}

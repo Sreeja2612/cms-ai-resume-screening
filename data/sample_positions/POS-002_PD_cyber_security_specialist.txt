@@ -1,0 +1,57 @@
+Cybersecurity Engineer
+
+Agency: Department of Homeland Security (DHS)
+Organization: Cybersecurity & Infrastructure Security Agency (CISA)
+Duty Location: Denver, CO
+Position Title: Cybersecurity Engineer
+Series: GS-2210
+Grade: GS-13 (Equivalent)
+Appointment Type: Excepted Service – Term
+Security Clearance: Secret
+Telework Eligible: Yes
+
+
+Position Summary
+
+This position provides advanced cybersecurity engineering support for DHS systems, focusing on secure application development, compliance automation, and risk mitigation.
+
+Major Duties
+
+Design and implement secure APIs using Python and Flask
+
+Automate security controls aligned with NIST 800-53 and FedRAMP
+
+Perform vulnerability assessments and remediation
+
+Collaborate with SOC teams and system owners
+
+Support Authority to Operate (ATO) documentation and audits
+
+Mentor junior cybersecurity staff
+
+Factor Evaluation System (FES)
+
+Knowledge Required: Expert-level cybersecurity engineering and compliance frameworks
+
+Supervisory Controls: Works independently
+
+Complexity: High – multiple systems and compliance domains
+
+Scope & Effect: National infrastructure protection
+
+Personal Contacts: Federal security leadership, auditors, contractors
+
+Qualifications Required
+
+One year of specialized experience equivalent to GS-12
+
+Experience with:
+
+Python, Flask
+
+FedRAMP / NIST frameworks
+
+AWS GovCloud
+
+Security automation tools
+

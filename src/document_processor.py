@@ -218,7 +218,10 @@ class ApplicantProfile:
     
     def has_required_documents(self) -> Tuple[bool, List[str]]:
         """Check if applicant has all required documents"""
-        required = [DocumentType.RESUME, DocumentType.SF50, DocumentType.DD214]
+        # For assessment, only a resume is strictly required. SF-50 and DD-214
+        # are optional supporting documents; missing ones will be noted but
+        # should not block qualification assessment.
+        required = [DocumentType.RESUME]
         missing = [doc_type for doc_type in required if doc_type not in self.documents]
         return len(missing) == 0, [doc.value for doc in missing]
     

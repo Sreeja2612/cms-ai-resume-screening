@@ -1,0 +1,57 @@
+IT Specialist (Application Development)
+
+Agency: Department of Transportation (DOT)
+Organization: Office of Information Technology
+Duty Location: Washington, DC
+Position Title: IT Specialist (Application Software)
+Series: GS-2210
+Grade: GS-12
+Appointment Type: Competitive Service – Career/Career-Conditional
+Security Clearance: Public Trust
+Telework Eligible: Yes
+
+Position Summary
+
+This position serves as an IT Specialist responsible for the design, development, deployment, and maintenance of enterprise web applications supporting DOT mission-critical systems.
+
+Major Duties
+
+Design, develop, and maintain backend web applications using Python and Django
+
+Integrate applications with relational databases (PostgreSQL, Oracle)
+
+Deploy and manage applications in AWS cloud environments
+
+Apply DevOps practices using Docker and CI/CD pipelines
+
+Collaborate with cybersecurity teams to ensure compliance with federal IT standards
+
+Provide technical guidance to junior developers
+
+Factor Evaluation System (FES)
+
+Knowledge Required: Advanced application development, cloud architecture, and secure coding
+
+Supervisory Controls: Work reviewed for overall effectiveness
+
+Complexity: Moderate-to-high complexity systems integration
+
+Scope & Effect: Impacts nationwide DOT systems
+
+Personal Contacts: IT teams, contractors, program managers
+
+Qualifications Required
+
+One year of specialized experience equivalent to GS-11
+
+Experience with:
+
+Python, Django
+
+SQL databases
+
+AWS or other federal cloud platforms
+
+Application security best practices
+
+

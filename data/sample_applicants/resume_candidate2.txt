@@ -1,0 +1,39 @@
+Name: Michael J. Anderson
+Email: michael.anderson.test@example.com
+
+Phone: 555-332-7711
+Location: San Antonio, TX
+
+Veterans Preference
+
+10-Point Preference (CPS – Disability Rating 30%)
+
+Professional Summary
+
+Former U.S. Army Systems Analyst with strong background in cybersecurity, backend development, and infrastructure automation.
+
+Military Experience
+
+Systems Analyst
+U.S. Army – Fort Sam Houston
+2014 – 2022
+
+Managed secure systems and databases
+
+Automated reporting using Python
+
+Supported classified networks
+
+Civilian Experience
+
+Backend Developer
+SecureSoft LLC – Remote
+2022 – Present
+
+Education
+
+B.S. Information Technology – University of Texas
+
+Skills
+
+Python, Flask, PostgreSQL, Linux, AWS, Security Compliance

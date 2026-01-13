@@ -1,0 +1,41 @@
+Name: Sophia L. Ramirez
+Email: sophia.ramirez.test@example.com
+
+Phone: 555-778-4455
+Location: Denver, CO
+
+Federal Status
+
+Former Federal Employee – Excepted Service
+
+Appointment Type: Term (NTE 4 Years)
+
+Professional Summary
+
+Former DHS Cybersecurity Engineer with federal and military experience in secure application development and compliance automation.
+
+Federal Experience
+
+Cybersecurity Engineer (GS-13 Equivalent)
+Department of Homeland Security
+2018 – 2023
+
+Built secure APIs using Python & Flask
+
+Led FedRAMP compliance automation
+
+Coordinated with SOC teams
+
+Military Experience
+
+IT Officer
+U.S. Air Force
+2012 – 2018
+
+Education
+
+M.S. Cybersecurity – University of Colorado
+
+Skills
+
+Python, Flask, AWS GovCloud, Docker, NIST, React

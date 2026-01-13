@@ -1,0 +1,39 @@
+Name: Rahul Mehta
+Email: rahul.mehta.test@example.com
+
+Phone: 555-201-8899
+Location: Arlington, VA
+
+Federal Status
+
+Current Federal Employee – Competitive Service
+
+Appointment Type: Career-Conditional
+
+Professional Summary
+
+Federal IT Specialist with 6+ years of experience supporting enterprise web applications, system integrations, and cloud deployments within a civilian federal agency.
+
+Work Experience
+
+IT Specialist (GS-12)
+Department of Transportation – Washington, DC
+2019 – Present
+
+Developed and maintained Django-based internal applications
+
+Managed AWS EC2, RDS, and IAM roles
+
+Led system modernization initiatives
+
+Software Engineer
+ABC Tech Solutions – Reston, VA
+2016 – 2019
+
+Education
+
+B.Tech in Computer Science – JNTU Hyderabad
+
+Skills
+
+Python, Django, SQL, AWS, Docker, Git
